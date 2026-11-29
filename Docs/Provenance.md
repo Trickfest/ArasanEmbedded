@@ -9,20 +9,24 @@ https://github.com/jdart1/arasan-chess
 Current vendored upstream commit:
 
 ```text
-99adddfbc73c4f51c8f9c068439d0844863dd2e9
+f9b4f5e5b17b7cb060387918a0946265072310fb
 ```
 
 Commit message:
 
 ```text
-selfplay fixes: 1. fix win adjudication (search score for adjudication was not from the correct POV, so win adjudication never happened). 2. Random and semi-random moves now reset the win adjudication counter. 3. Set the game result when adjudicating. Previously it was left as Result::Unknown, so an adjudicated game would have been discarded.
+fix game reference
 ```
 
-Upstream describes this snapshot as `v26.1-49-g99adddf`. The forty-five commits
-since our previous snapshot introduce pawn-pair and threat features, version-11
-compressed network weights and Apple-arm64 NEON optimizations. The package
-includes matching engine feature sources and its required network; upstream
-training and selfplay tools are not package products.
+Git describes this snapshot as `v26.1-58-gf9b4f5e`. The nine commits since
+1.6.0 include a version-11 network retrained using additional Leela Chess Zero
+self-play data, upstream self-play tool updates, and an x86 VNNI build change.
+The package builds the Apple arm64 NEON path and bundles the retrained network.
+See the [upstream snapshot comparison][arasan-compare] and
+[network training commit][arasan-training].
+
+[arasan-compare]: https://github.com/jdart1/arasan-chess/compare/99adddfbc73c4f51c8f9c068439d0844863dd2e9...f9b4f5e5b17b7cb060387918a0946265072310fb
+[arasan-training]: https://github.com/jdart1/arasan-chess/commit/b73b4359e5b63b1c2adc9f859efe53fee832b571
 
 The upstream entry point, global initialization/cleanup, required 4 MiB thread
 stack and Fathom revision are unchanged from the previous snapshot. The existing
@@ -42,20 +46,20 @@ The vendored copy under `ThirdParty/Arasan` includes:
 The package currently bundles this Arasan NNUE file as a SwiftPM resource:
 
 ```text
-ThirdParty/Arasan/network/arasanv11-20261105.nnue
+ThirdParty/Arasan/network/arasanv11-20261117.nnue
 ```
 
 Its checked-in identity is:
 
 ```text
-Byte count: 36367668
-SHA-256: cf48f3ff5dced6166d3bc49b7bb54e4d7bb9b0543b2747baefeda7679bfaee6d
+Byte count: 35728640
+SHA-256: 56a2efb6b1d007719a9b123b695b6740c3810f2fab59d7dfc740d8669a6c4ca1
 Format header: 41 52 41 0b (ARA plus version 11)
+Upstream Git blob: 0b5252a3f38a0da113f6b9cdfb5bc7a3360aa162
 ```
 
-`Scripts/validate.sh` pins and verifies all three values before building so an
-accidental same-format resource replacement cannot silently invalidate this
-record.
+`Scripts/validate.sh` verifies the file's byte count, SHA-256, and format
+header before building. The Git blob ID identifies the upstream copy.
 
 The materialized Fathom source comes from:
 
@@ -105,12 +109,11 @@ package-owned embedded entry point instead calls
 `AEEngine` supplies the required 4 MiB pthread stack directly, preventing the
 upstream failure path from terminating a physical Apple host. The two
 initializers must be reconciled whenever the upstream snapshot changes.
-For this refresh, upstream initialization, cleanup, and thread-stack
-requirements are unchanged. The package source list now includes the pawn-pair
-and threat-feature implementations. The bundled NNUE and both Swift/native
-preflights advance together to version 11, including its compressed-weight
-format. Upstream NEON accumulator and dot-product optimizations remain unmodified.
-The materialized Fathom source is unchanged byte-for-byte.
+The upstream entry point, initialization, cleanup, and thread-pool source are
+byte-identical to 1.6.0. The new weights use the existing compressed version-11
+format. Both Swift and native preflights now require the new byte count, so
+caller-supplied copies of the 1.6.0 network fail startup validation. The
+materialized Fathom source remains byte-identical to the previous release.
 
 Package-owned bridge code converts Fathom's otherwise fatal allocation/mapping
 paths into C++ exceptions at the include boundary and catches them on the

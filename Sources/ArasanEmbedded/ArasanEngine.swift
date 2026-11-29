@@ -149,7 +149,7 @@ public extension ArasanEngine {
     /// The bundled Arasan NNUE network URL.
     static var defaultNNUEURL: URL {
         guard let url = Bundle.module.url(
-            forResource: "arasanv11-20261105",
+            forResource: "arasanv11-20261117",
             withExtension: "nnue"
         ) else {
             preconditionFailure("Bundled Arasan NNUE resource is missing.")
@@ -269,7 +269,7 @@ enum ArasanConfigurationValidationError: Swift.Error, Equatable, LocalizedError 
 }
 
 private extension URL {
-    static let arasanNNUEByteCount = 36_367_668
+    static let arasanNNUEByteCount = 35_728_640
     static let arasanNNUEHeader = Data([0x41, 0x52, 0x41, 0x0B])
 
     var isExistingFile: Bool {

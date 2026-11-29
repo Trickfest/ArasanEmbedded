@@ -71,7 +71,7 @@ Arasan is vendored from `https://github.com/jdart1/arasan-chess`.
 The current vendored upstream commit is:
 
 ```text
-99adddfbc73c4f51c8f9c068439d0844863dd2e9
+f9b4f5e5b17b7cb060387918a0946265072310fb
 ```
 
 The Fathom Syzygy probing submodule is materialized as normal files under
@@ -82,8 +82,9 @@ upstream revision is:
 c9c6fef0dddc05d2e242c183acf5833149ab676d
 ```
 
-The bundled network is `arasanv11-20261105.nnue`, 36,367,668 bytes, with SHA-256
-`cf48f3ff5dced6166d3bc49b7bb54e4d7bb9b0543b2747baefeda7679bfaee6d`.
+The bundled network is `arasanv11-20261117.nnue` (35,728,640 bytes, version-11
+header `41 52 41 0b`). Its SHA-256 is
+`56a2efb6b1d007719a9b123b695b6740c3810f2fab59d7dfc740d8669a6c4ca1`.
 
 When updating Arasan:
 

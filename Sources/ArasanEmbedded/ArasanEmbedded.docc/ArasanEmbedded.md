@@ -12,7 +12,8 @@ licensing; retain the package, Arasan, and Fathom notices.
 ## Getting started
 
 Add the `ArasanEmbedded` package product. Its required NNUE evaluation network
-is bundled, so the default configuration needs no separate model download.
+is bundled. The 1.7.0 default configuration loads the retrained
+`arasanv11-20261117.nnue` from the SwiftPM resource bundle.
 The [README quick start](https://github.com/Trickfest/ArasanEmbedded#quick-start-with-swift-package-manager)
 covers installation and the default resources.
 
@@ -60,9 +61,10 @@ shown by SwiftChessDemo.
 ## Runtime assets
 
 ``ArasanEngine/Configuration`` defaults to the bundled network with opening
-books and tablebases disabled. Custom networks must pass the pinned format/size
-check; keep the file stable through startup. Optional books and Syzygy directories
-are caller-owned and configured before startup.
+books and tablebases disabled. A caller-supplied network must have the version-11
+header and the current 35,728,640-byte size. Replace any custom copy of the 1.6.0
+network when upgrading, and keep the new file stable through startup. Optional
+books and Syzygy directories are caller-owned and configured before startup.
 
 Malformed FEN rejection preserves the previous valid board in this snapshot.
 That recovery safeguard does not replace app-level validation of user positions.

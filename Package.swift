@@ -84,8 +84,8 @@ let package = Package(
                 .define("SIMD"),
                 .define("NEON"),
                 .define("ARASAN_EMBEDDED_STREAM_INPUT"),
-                .define("ARASAN_VERSION", to: "embedded-master-99adddfb"),
-                .define("NETWORK", to: "arasanv11-20261105.nnue"),
+                .define("ARASAN_VERSION", to: "embedded-master-f9b4f5e5"),
+                .define("NETWORK", to: "arasanv11-20261117.nnue"),
                 .define(
                     "_LIBCPP_HARDENING_MODE",
                     to: "_LIBCPP_HARDENING_MODE_DEBUG",
@@ -101,7 +101,7 @@ let package = Package(
             name: "ArasanEmbedded",
             dependencies: ["CArasanEmbedded"],
             resources: [
-                .copy("../../ThirdParty/Arasan/network/arasanv11-20261105.nnue"),
+                .copy("../../ThirdParty/Arasan/network/arasanv11-20261117.nnue"),
             ]
         ),
         .executableTarget(

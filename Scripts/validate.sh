@@ -3,10 +3,10 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SIMULATOR_NAME="${ARASAN_IOS_SIMULATOR_NAME:-iPhone 17 Pro}"
-API_BASELINE="${ARASAN_API_BASELINE_TAG:-v1.5.0}"
-NNUE_PATH="ThirdParty/Arasan/network/arasanv11-20261105.nnue"
-NNUE_BYTES=36367668
-NNUE_SHA256="cf48f3ff5dced6166d3bc49b7bb54e4d7bb9b0543b2747baefeda7679bfaee6d"
+API_BASELINE="${ARASAN_API_BASELINE_TAG:-v1.6.0}"
+NNUE_PATH="ThirdParty/Arasan/network/arasanv11-20261117.nnue"
+NNUE_BYTES=35728640
+NNUE_SHA256="56a2efb6b1d007719a9b123b695b6740c3810f2fab59d7dfc740d8669a6c4ca1"
 
 cd "$ROOT_DIR"
 

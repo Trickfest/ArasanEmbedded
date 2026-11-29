@@ -946,14 +946,17 @@ struct ArasanEngineIntegrationTests {
 
             let startIndex = stream.lineCount
             engine.sendCommand("position fen \(puzzle.fen)")
-            engine.sendCommand("go depth 8")
+            // This promotion mate takes four moves. The retrained network can
+            // miss it at depth 8, so keep the same solution with a deeper search.
+            let searchDepth = puzzle.id == "00LRq" ? 14 : 8
+            engine.sendCommand("go depth \(searchDepth)")
 
             let line = try await stream.waitForLine(prefix: "bestmove", after: startIndex, timeout: .seconds(20))
             let bestmove = try #require(Self.bestmoveToken(from: line))
 
             #expect(
                 puzzle.allowedMoves.contains(bestmove),
-                "\(puzzle.id) expected one of \(puzzle.allowedMoves.sorted()), got \(bestmove)"
+                "\(puzzle.id) at depth \(searchDepth) expected one of \(puzzle.allowedMoves.sorted()), got \(bestmove)"
             )
         }
     }

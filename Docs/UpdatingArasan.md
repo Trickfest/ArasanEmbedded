@@ -1,15 +1,17 @@
 # Updating Vendored Arasan
 
-Use this process when refreshing `ThirdParty/Arasan` from upstream `master`.
+Use this process from the ArasanEmbedded repository root when refreshing
+`ThirdParty/Arasan` from upstream `master`.
 
 ## 1. Fetch Upstream
 
 ```sh
-git clone --recurse-submodules https://github.com/jdart1/arasan-chess.git /tmp/arasan-chess
-cd /tmp/arasan-chess
-git rev-parse HEAD
-git describe --tags --always
-git submodule status src/syzygy
+upstream_dir="$(mktemp -d "${TMPDIR:-/tmp}/arasan-upstream.XXXXXX")"
+git clone https://github.com/jdart1/arasan-chess.git "$upstream_dir"
+git -C "$upstream_dir" submodule update --init src/syzygy
+git -C "$upstream_dir" rev-parse HEAD
+git -C "$upstream_dir" describe --tags --always
+git -C "$upstream_dir" submodule status src/syzygy
 ```
 
 Record the commit SHA, commit message, nearest upstream release description,
@@ -17,39 +19,43 @@ and exact Fathom submodule revision in `Docs/Provenance.md`.
 
 ## 2. Re-vendor Source
 
+Compare the previous and candidate upstream revisions before copying files.
 Copy only the package-relevant upstream material into `ThirdParty/Arasan`.
 The core `src` tree intentionally retains `src/util`; `makebook` is used for the
 package's opening-book fixture even though the utility programs are not package
 products. Avoid vendoring GUI/font assets, external test corpora, and
-opening-book source material:
+opening-book source material. Stage the upstream files so you can review the
+diff and preserve the local stream-input patch before replacing anything.
 
 ```sh
-rm -rf ThirdParty/Arasan
-mkdir -p ThirdParty/Arasan/network
+vendor_stage="$(mktemp -d "${TMPDIR:-/tmp}/arasan-vendor.XXXXXX")"
+mkdir -p "$vendor_stage/network"
 
 rsync -a \
   --exclude='.git' \
   --exclude='.gitmodules' \
   --exclude='.gitattributes' \
-  /tmp/arasan-chess/src/ ThirdParty/Arasan/src/
+  "$upstream_dir/src/" "$vendor_stage/src/"
 
-rsync -a /tmp/arasan-chess/doc/ ThirdParty/Arasan/doc/
-cp /tmp/arasan-chess/LICENSE ThirdParty/Arasan/LICENSE
-cp /tmp/arasan-chess/README.md ThirdParty/Arasan/README.md
-cp /tmp/arasan-chess/network/<current-network>.nnue ThirdParty/Arasan/network/
+rsync -a "$upstream_dir/doc/" "$vendor_stage/doc/"
+cp "$upstream_dir/LICENSE" "$upstream_dir/README.md" "$vendor_stage/"
+network_name="$(sed -n 's/^NETWORK ?= //p' "$upstream_dir/src/Makefile")"
+cp "$upstream_dir/network/$network_name" "$vendor_stage/network/"
+rsync -ain --delete "$vendor_stage/" ThirdParty/Arasan/
 ```
 
-Keep the Fathom Syzygy source materialized under `ThirdParty/Arasan/src/syzygy`.
-Do not copy nested `.git` directories from the `src/syzygy` submodule.
-Record the exact `jdart1/Fathom` commit in `Docs/Provenance.md` rather than only
-recording the parent Arasan commit.
+Apply the reviewed changes and leave the package's stream-input adjustment in
+place. Keep the Fathom Syzygy source materialized under
+`ThirdParty/Arasan/src/syzygy` and record its exact `jdart1/Fathom` commit in
+`Docs/Provenance.md`. Confirm that the vendored source matches upstream apart
+from the adjustments recorded there.
 
 ## 3. Check Runtime Assets
 
 Check the expected NNUE filename:
 
 ```sh
-rg -n 'NETWORK \\?=|nnueFile|\\.nnue' ThirdParty/Arasan/src ThirdParty/Arasan/network
+rg -n 'NETWORK \?=|nnueFile|\.nnue' ThirdParty/Arasan/src
 ```
 
 If Arasan changed the default NNUE:
@@ -57,7 +63,7 @@ If Arasan changed the default NNUE:
 - update `Package.swift`
 - update `ArasanEngine.defaultNNUEURL`
 - keep only the current required NNUE resource
-- update `README.md` and `Docs/Provenance.md`
+- update `README.md`, `AGENTS.md`, `Docs/Provenance.md`, and the DocC quick start
 - update the expected byte count and format header in
   `Sources/ArasanEmbedded/ArasanEngine.swift`
 - update the native startup preflight constants in
@@ -65,9 +71,11 @@ If Arasan changed the default NNUE:
 - update the pinned filename, byte count, and SHA-256 in
   `Scripts/validate.sh`
 
-Always record the network byte count and SHA-256 in `Docs/Provenance.md` and
-confirm the resource in a clean package build. The format preflight deliberately
-tracks the current vendored snapshot; it is not a generic NNUE parser.
+Always record the network byte count, SHA-256, and format header in
+`Docs/Provenance.md` and confirm the resource in a clean package build. The
+preflight checks the exact size and header for the vendored snapshot. Document
+the required replacement for callers who supply an older network, including
+when a retrained file keeps the same header and changes size.
 
 Opening books and Syzygy tablebases are caller-provided runtime options and are
 not bundled by default.
@@ -141,3 +149,7 @@ most recent released tag that existing consumers may be using. The
 comparison.
 
 Then run `Scripts/test-external-assets.sh` when tablebase integration changed.
+See [Testing](Testing.md#physical-ios-consumer-smoke) for the consumer smoke
+procedure. For a source-only release, verify the committed SwiftPM source
+archive includes the matching NNUE resource and the package, Arasan, and Fathom
+license notices. GitHub generates the source archives from the release tag.

@@ -8,6 +8,10 @@ For custom files, check the path, required network format/size, and that the
 file stays stable through startup. Caller-provided paths must fit one safe UCI
 line. Books and tablebases need explicit valid paths when enabled.
 
+An older NNUE can have the right format header and still fail the size check.
+Compare your custom file with the pinned identity for the version you are
+building. See [Provenance](Provenance.md).
+
 See [Opening books](OpeningBooks.md) and [Tablebases](Tablebases.md) for their
 resource-specific failure behavior. Do not enable either merely to make a basic
 search work; both are disabled by default.

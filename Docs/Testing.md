@@ -14,26 +14,28 @@ Run this gate before a public release or before committing behavior changes:
 Scripts/validate.sh
 ```
 
-The script validates the manifest; performs Debug and Release builds; confirms
-Release binaries do not import native assertions; runs Debug, Release, and Thread
-Sanitizer test suites; exercises both CLIs, a child-process startup with a constrained
-stack limit, and invalid-input paths; builds for an iOS simulator and a generic
-iOS device; checks the public API against the configured `v1.4.0` baseline; and
-verifies all three required worktree
-license files. On a clean checkout it also checks those licenses inside the
-committed SwiftPM source archive. `swift package archive-source` archives Git
-HEAD rather than dirty/untracked files, so the script explicitly skips that
-archive assertion during pre-commit work. It uses `iPhone 17 Pro` by default;
-set `ARASAN_IOS_SIMULATOR_NAME` to another available simulator when needed.
+The script verifies the bundled NNUE filename, byte count, SHA-256, and header.
+It validates the manifest, builds Debug and Release, checks the Release binary
+for assertion imports, and runs the Debug, Release, and Thread Sanitizer tests.
+It also exercises both CLIs, constrained-stack startup, and invalid inputs,
+builds for an iOS simulator and a generic iOS device, and compares the public
+API with `v1.6.0`. Override the baseline with `ARASAN_API_BASELINE_TAG` when needed.
+
+The script checks all three worktree license files. On a clean checkout it also
+checks them in the committed SwiftPM source archive. `swift package archive-source`
+archives Git HEAD, so verify the committed archive after a pre-commit validation
+run. The default simulator is `iPhone 17 Pro`. If that model is unavailable in
+the latest installed iOS runtime, set `ARASAN_IOS_SIMULATOR_NAME` to one shown by
+`xcrun simctl list devices available`.
 
 Its iOS commands are build checks, not on-device XCTest execution. DocC builds
 are separate. Do not count optional Syzygy tests or longer corpus soaks as
 part of the default offline gate.
 
-The simulator runs inside a macOS host process, so a successful simulator build
-or launch does not exercise every physical iOS process limit. Changes to native
-startup, global initialization, or thread creation require the physical-device
-consumer smoke below in addition to `Scripts/validate.sh`.
+The simulator runs inside a macOS host process, with different process limits
+from physical iOS devices. For upstream refreshes and changes to native startup,
+global initialization, or thread creation, run the physical-device consumer
+smoke below in addition to `Scripts/validate.sh`.
 
 ## Shared consumer checks
 
@@ -45,7 +47,7 @@ for non-UI checks rather than creating another integration app.
 
 ### Physical iOS consumer smoke
 
-Before releasing a change to native startup or thread creation:
+Run the following smoke on an upstream refresh or a native startup change:
 
 1. Use a disposable copy of `SwiftChessDemo` that resolves `ArasanEmbedded` to
    this local checkout. Do not commit the package override.
@@ -144,7 +146,8 @@ ordinary moves, evaluations, timings, or strength to be identical.
   run rejection, preserves timeout-boundary results, emits terminal events in
   order, and cannot attribute a stale `bestmove` to a later search
 - a tiny generated `book.bin` fixture supplies a real opening-book best move
-- every normalized position returns an allowed move at depth 8
+- every normalized position returns an allowed move at depth 8, with depth 14
+  for puzzle `00LRq` so the engine can resolve its four-move promotion mate
 - optional downloaded Syzygy fixtures produce real `tbhits` output
 
 The engine integration suite is marked `.serialized` because Arasan is exposed

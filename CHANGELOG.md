@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 1.7.0 - 2026-11-29
+
+### Changed
+
+- Refresh vendored Arasan to `f9b4f5e5b17b7cb060387918a0946265072310fb`
+  (`v26.1-58-gf9b4f5e`), nine upstream commits after the 1.6.0 snapshot.
+- Bundle the retrained `arasanv11-20261117.nnue` and update the Swift and native
+  preflights for its 35,728,640-byte size. The network format remains version 11.
+  Default clients receive the resource through SwiftPM. Clients providing their
+  own copy of the old network must update it.
+- Retain the upstream x86 SIMD and self-play source updates in the vendor tree.
+  The Apple arm64 integration continues to use the same startup, thread,
+  stream-input, and Fathom implementations.
+
+### Validation
+
+- Search the four-move promotion mate in Lichess puzzle `00LRq` at depth 14.
+  The documented solution remains required.
+- Compare the public API against the published `v1.6.0` baseline and verify
+  the bundled network's filename, size, SHA-256, and format header.
+
 ## 1.6.0 - 2026-11-14
 
 ### Changed

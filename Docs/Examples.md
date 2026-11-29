@@ -84,9 +84,10 @@ let configuration = ArasanEngine.Configuration(
 )
 ```
 
-The file must match this snapshot's byte count and format header. Merely naming
-another file `.nnue` does not make it compatible. Keep it stable through startup.
-The default configuration already selects the bundled network.
+Use a file that matches this snapshot's byte count and format header, and keep
+it stable through startup. The default configuration selects the bundled
+network automatically. Check the current network identity before upgrading a
+client with a custom file. See [Provenance](Provenance.md).
 
 ## UI ownership
 
