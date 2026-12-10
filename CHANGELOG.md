@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-09
+
+### Changed
+
+- Refresh vendored Arasan to `0b3ed483ce5ec56bb2690837a802089f99cf92af`,
+  11 commits after the 1.7.0 snapshot. This includes upstream UCI hash-option
+  validation, input buffering fixes, and per-resource initialization tracking.
+- Bundle the retrained `arasanv11-20261205.nnue` (35,217,152 bytes). Default
+  SwiftPM clients receive the resource automatically. Replace any caller-supplied
+  copy of the previous network.
+
+### Fixed
+
+- Clear native resource initialization state when an embedded session ends.
+  A native network load failure reports an error and ends the engine session
+  without terminating its host.
+
 ## 1.7.0 - 2026-11-29
 
 ### Changed

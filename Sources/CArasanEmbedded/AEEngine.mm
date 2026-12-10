@@ -26,7 +26,7 @@ namespace {
 
 constexpr std::size_t kMaximumCommandBytes = 1024 * 1024;
 constexpr std::size_t kRequiredEngineStackBytes = 4 * 1024 * 1024;
-constexpr std::size_t kRequiredNNUEBytes = 35'728'640;
+constexpr std::size_t kRequiredNNUEBytes = 35'217'152;
 constexpr char kCanonicalNNUEOptionPrefix[] = "setoption name NNUE file value ";
 char kCallbackQueueSpecificKey;
 

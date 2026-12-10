@@ -106,6 +106,11 @@ Check `Docs/Provenance.md` for local vendored-source adjustments. Preserve the
 `ThirdParty/Arasan/src/input.cpp`; the embedded wrapper depends on it to feed
 UCI commands through redirected C++ streams.
 
+Preserve the embedded adjustments in `ThirdParty/Arasan/src/globals.cpp`.
+Clear the per-resource initialization flags during cleanup and route native
+network-load failures to the bridge's error handler. Keep standalone behavior
+under the upstream code path.
+
 Also verify whether upstream still carries fixes previously patched locally.
 For example, the arm64 NEON `dpbusd_epi32` accumulator fix was accepted
 upstream in Arasan commit `58c58cf9`, so it should not be carried as a duplicate

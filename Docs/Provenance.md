@@ -9,28 +9,21 @@ https://github.com/jdart1/arasan-chess
 Current vendored upstream commit:
 
 ```text
-f9b4f5e5b17b7cb060387918a0946265072310fb
+0b3ed483ce5ec56bb2690837a802089f99cf92af
 ```
 
-Commit message:
-
-```text
-fix game reference
-```
-
-Git describes this snapshot as `v26.1-58-gf9b4f5e`. The nine commits since
-1.6.0 include a version-11 network retrained using additional Leela Chess Zero
-self-play data, upstream self-play tool updates, and an x86 VNNI build change.
-The package builds the Apple arm64 NEON path and bundles the retrained network.
+The 11 commits after 1.7.0 include a version-11 network retrained with more
+Leela Chess Zero and Arasan self-play data, UCI hash-option validation, buffered
+input fixes, and initialization that tracks each asset separately.
 See the [upstream snapshot comparison][arasan-compare] and
 [network training commit][arasan-training].
 
-[arasan-compare]: https://github.com/jdart1/arasan-chess/compare/99adddfbc73c4f51c8f9c068439d0844863dd2e9...f9b4f5e5b17b7cb060387918a0946265072310fb
-[arasan-training]: https://github.com/jdart1/arasan-chess/commit/b73b4359e5b63b1c2adc9f859efe53fee832b571
+[arasan-compare]: https://github.com/jdart1/arasan-chess/compare/f9b4f5e5b17b7cb060387918a0946265072310fb...0b3ed483ce5ec56bb2690837a802089f99cf92af
+[arasan-training]: https://github.com/jdart1/arasan-chess/commit/7ed4359e1ea4ffdbb7b6cb12ca6f66233520ff7f
 
-The upstream entry point, global initialization/cleanup, required 4 MiB thread
-stack and Fathom revision are unchanged from the previous snapshot. The existing
-package-owned startup replacement and stream-input integration remain in place.
+The package keeps its 4 MiB engine-thread stack, its in-process stream
+adapter, and the same Fathom revision. The native bridge now uses upstream's
+per-resource readiness query when it releases tablebases.
 
 ## Included Upstream Material
 
@@ -46,16 +39,16 @@ The vendored copy under `ThirdParty/Arasan` includes:
 The package currently bundles this Arasan NNUE file as a SwiftPM resource:
 
 ```text
-ThirdParty/Arasan/network/arasanv11-20261117.nnue
+ThirdParty/Arasan/network/arasanv11-20261205.nnue
 ```
 
 Its checked-in identity is:
 
 ```text
-Byte count: 35728640
-SHA-256: 56a2efb6b1d007719a9b123b695b6740c3810f2fab59d7dfc740d8669a6c4ca1
+Byte count: 35217152
+SHA-256: 8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635
 Format header: 41 52 41 0b (ARA plus version 11)
-Upstream Git blob: 0b5252a3f38a0da113f6b9cdfb5bc7a3360aa162
+Upstream Git blob: c19e9898e6f609e793b8dfbac704b03d04518bb4
 ```
 
 `Scripts/validate.sh` verifies the file's byte count, SHA-256, and format
@@ -102,18 +95,17 @@ input, and corrects the en-passant hash calculation. The package carries these
 as unmodified upstream code, with regressions for board/hash preservation and
 a depth-8 UCI search after rejecting the originally reported castling FEN.
 
-No local adjustment is carried in `ThirdParty/Arasan/src/globals.cpp`. The
-package-owned embedded entry point instead calls
-`initArasanEmbeddedGlobals()`, which mirrors upstream
-`globals::initGlobals()` without its process-wide stack-limit mutation.
-`AEEngine` supplies the required 4 MiB pthread stack directly, preventing the
-upstream failure path from terminating a physical Apple host. The two
-initializers must be reconciled whenever the upstream snapshot changes.
-The upstream entry point, initialization, cleanup, and thread-pool source are
-byte-identical to 1.6.0. The new weights use the existing compressed version-11
-format. Both Swift and native preflights now require the new byte count, so
-caller-supplied copies of the 1.6.0 network fail startup validation. The
-materialized Fathom source remains byte-identical to the previous release.
+The package-owned entry point calls `initArasanEmbeddedGlobals()`, which
+mirrors upstream `globals::initGlobals()` without changing the process-wide
+stack limit. `AEEngine` provides a 4 MiB pthread stack. Reconcile the two
+initializers when updating the vendored source.
+
+The embedded build also adjusts `ThirdParty/Arasan/src/globals.cpp`. Cleanup
+clears the engine's per-resource initialization flags so a new session loads
+its own configured network. A fatal network load throws to the existing
+native bridge error handler, which reports the error and ends the session.
+The new weights use the compressed version-11 format and both preflights
+require the new byte count.
 
 Package-owned bridge code converts Fathom's otherwise fatal allocation/mapping
 paths into C++ exceptions at the include boundary and catches them on the

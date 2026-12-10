@@ -92,6 +92,10 @@ ordinary moves, evaluations, timings, or strength to be identical.
   paths are rejected
 - invalid tablebase probe depth is rejected
 
+The integration suite also checks that readiness reports a native engine error
+if a session's configured network disappears after startup preflight. A prior
+session's loaded network must be discarded before readiness in the new session.
+
 `LichessCorpusTests.swift` covers the curated Lichess corpus:
 
 - the corpus has the expected row count and theme coverage

@@ -112,7 +112,7 @@ void releaseTablebases() noexcept {
 #ifdef SYZYGY_TBS
     try {
         std::lock_guard<std::mutex> lock(globals::syzygy_lock);
-        if (globals::tb_init_done()) {
+        if (globals::initialized(globals::Syzygy)) {
             tb_free();
             globals::unloadTb();
         }
@@ -152,7 +152,6 @@ void resetProcessConfiguration() {
     releaseTablebases();
     globals::options = Options();
     globals::debugPrefix.clear();
-    globals::nnueInitDone = false;
     globals::polling_terminated = false;
 }
 

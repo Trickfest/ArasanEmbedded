@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import CArasanEmbedded
 import CArasanEmbeddedTestSupport
 @testable import ArasanEmbedded
 
@@ -25,6 +26,35 @@ struct ArasanEngineIntegrationTests {
 
         let bestMove = try await stream.waitForLine(prefix: "bestmove", timeout: .seconds(20))
         #expect(bestMove.hasPrefix("bestmove "))
+    }
+
+    @Test
+    func missingNetworkDuringReadinessFailsAfterACompletedSession() async throws {
+        let (firstEngine, _) = try await startEngine()
+        firstEngine.stop()
+
+        let files = FileManager.default
+        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: directory) }
+        let network = directory.appendingPathComponent(ArasanEngine.defaultNNUEURL.lastPathComponent)
+        try files.copyItem(at: ArasanEngine.defaultNNUEURL, to: network)
+
+        let stream = EngineLineStream()
+        let core = AEEngine { stream.append($0) }
+        try #require(core.startEngine(commands: ["uci", "setoption name NNUE file value \(network.path)"]))
+        defer { core.stop() }
+
+        _ = try await stream.waitForLine(prefix: "uciok", timeout: .seconds(10))
+        // The file existed through startup preflight. Readiness must load
+        // this session's file without reusing the previous session's network.
+        try files.removeItem(at: network)
+        core.sendCommand("isready")
+        _ = try await stream.waitForLine(
+            containing: "native engine failure: could not load the configured NNUE network",
+            timeout: .seconds(10)
+        )
+        #expect(!stream.allLines().contains("readyok"))
     }
 
     @Test
@@ -414,7 +444,7 @@ struct ArasanEngineIntegrationTests {
         #expect(!AECurrentPositionLearningForTesting())
 
         let lines = secondStream.allLines()
-        #expect(lines.contains("option name Hash type spin default 32 min 4 max 64000"))
+        #expect(lines.contains("option name Hash type spin default 32 min 4 max 262144"))
         #expect(lines.contains("option name Threads type spin default 1 min 1 max 512"))
         #expect(lines.contains("option name Position learning type check default false"))
     }
