@@ -1676,6 +1676,16 @@ bool Protocol::validTbPath(const std::string &path) {
 }
 #endif
 
+static void setUCIFilePath(const std::string &value, std::string &path) {
+#ifdef ARASAN_EMBEDDED_STREAM_INPUT
+    // The UCI handler already isolated the value. Stream extraction would
+    // open only the first word of a path that passed the wrapper's preflight.
+    if (!value.empty()) path = value;
+#else
+    Options::setOption<std::string>(value, path);
+#endif
+}
+
 bool Protocol::uciOptionCompare(const std::string &a, const std::string &b) {
    if (a.length() != b.length()) {
       return false;
@@ -1812,7 +1822,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
             Options::setOption<bool>(value, globals::options.book.book_enabled);
         }
         else if (uciOptionCompare(name,"BookPath")) {
-            Options::setOption<std::string>(value,globals::options.book.book_path);
+            setUCIFilePath(value, globals::options.book.book_path);
             // force close of current book, opening of new one:
             globals::openingBook.close();
             globals::delayedInit(true);
@@ -1825,7 +1835,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
             Options::setOption<bool>(value,globals::options.learning.position_learning);
         }
         else if (uciOptionCompare(name,"Learning file")) {
-            Options::setOption<std::string>(value,globals::options.learning.file_name);
+            setUCIFilePath(value, globals::options.learning.file_name);
         }
         else if (uciOptionCompare(name,"MultiPV")) {
             Options::setOption<int>(value,globals::options.search.multipv);
@@ -1866,7 +1876,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
             }
 	}
         else if (uciOptionCompare(name,"NNUE file")) {
-           Options::setOption<std::string>(value,globals::options.search.nnueFile);
+           setUCIFilePath(value, globals::options.search.nnueFile);
            globals::nnueInitDone = false; // force re-init
 	}
         else if (uciOptionCompare(name,"Move overhead")) {

@@ -29,13 +29,53 @@ struct ArasanEngineIntegrationTests {
     }
 
     @Test
+    func explicitNetworkUsesTheWholePathEvenWhenThePrefixIsAValidNetwork() async throws {
+        let files = FileManager.default
+        let directory = try temporaryDirectory()
+        defer { try? files.removeItem(at: directory) }
+        let folder = directory.appendingPathComponent("My  Models", isDirectory: true)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false)
+        let network = folder.appendingPathComponent("Arasan network.nnue")
+        try files.copyItem(at: ArasanEngine.defaultNNUEURL, to: network)
+        // A truncated option can still produce readyok and a legal move. Put
+        // a separate, loadable file at that path and check the native load log.
+        try files.copyItem(at: ArasanEngine.defaultNNUEURL, to: directory.appendingPathComponent("My"))
+
+        let stream = EngineLineStream()
+        let engine = ArasanEngine(configuration: .init(nnueURL: network)) { stream.append($0) }
+        try engine.start()
+        defer { engine.stop() }
+        _ = try await stream.waitForLine(prefix: "readyok", timeout: .seconds(10))
+        let loads = stream.allLines().filter { $0.hasPrefix("loaded network from file ") }
+        #expect(loads == ["loaded network from file \(network.path)"])
+
+        engine.sendCommand("position fen 7k/8/5KQ1/8/8/8/8/8 w - - 0 1")
+        engine.sendCommand("go depth 6")
+        let move = try await stream.waitForLine(prefix: "bestmove ", timeout: .seconds(10))
+        #expect(Self.bestmoveToken(from: move) == "g6g7")
+    }
+
+    @Test
+    func learningFilePreservesSpacesWithoutEnablingLearning() async throws {
+        let (engine, stream) = try await startEngine()
+        defer { engine.stop() }
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("My  Games.lrn").path
+        let index = stream.lineCount
+        engine.sendCommand("setoption name Learning file value \(path)")
+        engine.sendCommand("uci")
+        _ = try await stream.waitForLine(prefix: "uciok", after: index, timeout: .seconds(5))
+        let options = stream.allLines().dropFirst(index)
+        #expect(options.contains("option name Learning file type string default \(path)"))
+        #expect(options.contains("option name Position learning type check default false"))
+    }
+
+    @Test
     func missingNetworkDuringReadinessFailsAfterACompletedSession() async throws {
         let (firstEngine, _) = try await startEngine()
         firstEngine.stop()
 
         let files = FileManager.default
-        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        let directory = try temporaryDirectory()
         defer { try? files.removeItem(at: directory) }
         let network = directory.appendingPathComponent(ArasanEngine.defaultNNUEURL.lastPathComponent)
         try files.copyItem(at: ArasanEngine.defaultNNUEURL, to: network)
@@ -923,9 +963,13 @@ struct ArasanEngineIntegrationTests {
         }
     }
 
-    @Test
-    func openingBookFixtureSuppliesBestMove() async throws {
-        let bookURL = try #require(Bundle.module.url(forResource: "book", withExtension: "bin"))
+    @Test(arguments: ["book.bin", "My  opening book.bin"])
+    func openingBookFixtureSuppliesBestMove(filename: String) async throws {
+        let fixture = try #require(Bundle.module.url(forResource: "book", withExtension: "bin"))
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let bookURL = directory.appendingPathComponent(filename)
+        try FileManager.default.copyItem(at: fixture, to: bookURL)
         let stream = EngineLineStream()
         let engine = ArasanEngine(
             configuration: .init(useOpeningBook: true, openingBookURL: bookURL)
@@ -936,8 +980,8 @@ struct ArasanEngineIntegrationTests {
         defer { engine.stop() }
 
         _ = try await stream.waitForLine(prefix: "uciok", timeout: .seconds(10))
-        _ = try await stream.waitForLine(containing: "loaded opening book", timeout: .seconds(10))
         _ = try await stream.waitForLine(prefix: "readyok", timeout: .seconds(10))
+        try #require(stream.allLines().contains("info string loaded opening book from file \(bookURL.path)"))
 
         let startIndex = stream.lineCount
         engine.sendCommand("position startpos")
@@ -1077,6 +1121,13 @@ struct ArasanEngineIntegrationTests {
         _ = try await stream.waitForLine(prefix: "uciok", timeout: .seconds(10))
         _ = try await stream.waitForLine(prefix: "readyok", timeout: .seconds(10))
         return (engine, stream)
+    }
+
+    private func temporaryDirectory() throws -> URL {
+        let files = FileManager.default
+        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
     }
 
     private func syzygyFixtureDirectory() -> URL {

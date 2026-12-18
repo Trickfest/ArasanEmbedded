@@ -71,7 +71,7 @@ Arasan is vendored from `https://github.com/jdart1/arasan-chess`.
 The current vendored upstream commit is:
 
 ```text
-0b3ed483ce5ec56bb2690837a802089f99cf92af
+fd331c42be02a5b62d6c75c40a85a89abbe4e00d
 ```
 
 The Fathom Syzygy probing submodule is materialized as normal files under
@@ -99,7 +99,9 @@ When updating Arasan:
    `initArasanEmbeddedGlobals()` and carry forward every non-stack initialization
    step. Do not reintroduce upstream's process-wide stack-limit mutation into the
    embedded entry path.
-6. Update `README.md`, `Docs/UpdatingArasan.md`, and `Docs/Provenance.md`.
+6. Reconcile the embedded patches in `input.cpp`, `globals.cpp`, and
+   `protocol.cpp`. Keep the complete UCI file paths through native loading.
+   Update `README.md`, `Docs/UpdatingArasan.md`, and `Docs/Provenance.md`.
 7. Update `API_BASELINE` in `Scripts/validate.sh` to the release that consumers
    are upgrading from.
 8. Run the local release gate and the physical-device consumer smoke test.

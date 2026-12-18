@@ -84,7 +84,7 @@ let package = Package(
                 .define("SIMD"),
                 .define("NEON"),
                 .define("ARASAN_EMBEDDED_STREAM_INPUT"),
-                .define("ARASAN_VERSION", to: "embedded-master-0b3ed483"),
+                .define("ARASAN_VERSION", to: "embedded-master-fd331c42"),
                 .define("NETWORK", to: "arasanv11-20261205.nnue"),
                 .define(
                     "_LIBCPP_HARDENING_MODE",

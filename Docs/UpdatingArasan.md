@@ -111,6 +111,12 @@ Clear the per-resource initialization flags during cleanup and route native
 network-load failures to the bridge's error handler. Keep standalone behavior
 under the upstream code path.
 
+Review `ThirdParty/Arasan/src/protocol.cpp` for `setUCIFilePath`. Until
+upstream preserves complete string values, keep the embedded path handling
+for `NNUE file`, `BookPath`, and `Learning file`. A valid network at a truncated
+path can still produce a move. Verify the native loader opened the intended
+file before retiring this patch.
+
 Also verify whether upstream still carries fixes previously patched locally.
 For example, the arm64 NEON `dpbusd_epi32` accumulator fix was accepted
 upstream in Arasan commit `58c58cf9`, so it should not be carried as a duplicate

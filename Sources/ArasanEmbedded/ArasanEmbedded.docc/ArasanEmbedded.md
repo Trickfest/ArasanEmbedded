@@ -12,7 +12,7 @@ licensing; retain the package, Arasan, and Fathom notices.
 ## Getting started
 
 Add the `ArasanEmbedded` package product. Its required NNUE evaluation network
-is bundled. The 1.8.0 default configuration loads the retrained
+is bundled. The 1.8.1 default configuration loads
 `arasanv11-20261205.nnue` from the SwiftPM resource bundle.
 The [README quick start](https://github.com/Trickfest/ArasanEmbedded#quick-start-with-swift-package-manager)
 covers installation and the default resources.
@@ -65,6 +65,10 @@ books and tablebases disabled. A caller-supplied network must have the version-1
 header and the current 35,217,152-byte size. Replace any custom copy of the 1.7.0
 network when upgrading, and keep the new file stable through startup. Optional
 books and Syzygy directories are caller-owned and configured before startup.
+
+Version 1.8.1 uses the same network as 1.8.0. App folders and resource names
+can contain spaces. Pass unquoted file URLs to the configuration. Paths must
+fit on one line and must not end in whitespace.
 
 Malformed FEN rejection preserves the previous valid board in this snapshot.
 That recovery safeguard does not replace app-level validation of user positions.

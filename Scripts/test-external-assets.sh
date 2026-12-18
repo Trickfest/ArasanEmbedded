@@ -14,4 +14,13 @@ ARASAN_RUN_EXTERNAL_ASSET_TESTS=1 \
 ARASAN_SYZYGY_PATH="$SYZYGY_DIR" \
 swift test --filter downloadedKQvKSyzygyFixtureProducesTablebaseHits
 
+# Exercise the same real probes with repeated spaces in the directory name.
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/arasan-syzygy.XXXXXXXX")"
+trap 'rm -rf "$scratch"' EXIT
+mkdir "$scratch/My  Tables"
+cp "$SYZYGY_DIR/KQvK.rtbw" "$SYZYGY_DIR/KQvK.rtbz" "$scratch/My  Tables/"
+ARASAN_RUN_EXTERNAL_ASSET_TESTS=1 \
+ARASAN_SYZYGY_PATH="$scratch/My  Tables" \
+swift test --filter downloadedKQvKSyzygyFixtureProducesTablebaseHits
+
 printf 'External asset Swift Testing suite passed.\n'

@@ -8,6 +8,11 @@ For custom files, check the path, required network format/size, and that the
 file stays stable through startup. Caller-provided paths must fit one safe UCI
 line. Books and tablebases need explicit valid paths when enabled.
 
+If an older build reports a network path ending at the first space, update
+to 1.8.1 or later and rebuild the app. Check the resolved package version and
+the full `loaded network from file` line. A successful search alone cannot tell
+you which network was loaded. A temporary space-free link is no longer needed.
+
 An older NNUE can have the right format header and still fail the size check.
 Compare your custom file with the pinned identity for the version you are
 building. See [Provenance](Provenance.md).

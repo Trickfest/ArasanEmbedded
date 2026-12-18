@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 1.8.1 - 2026-12-18
+
+### Fixed
+
+- Preserve spaces in the embedded engine’s NNUE, opening book, and learning
+  file paths. Earlier versions could fail to start, skip the opening book,
+  or load another network whose name matched the first part of the path.
+  Both bundled and caller-supplied networks use the complete path.
+
+### Changed
+
+- Refresh Arasan to `fd331c42be02a5b62d6c75c40a85a89abbe4e00d`. The search
+  now skips pre-search pruning when a move is excluded. The Swift API, bundled
+  `arasanv11-20261205.nnue` network, and Fathom revision are unchanged.
+
 ## 1.8.0 - 2026-12-09
 
 ### Changed

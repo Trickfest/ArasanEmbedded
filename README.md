@@ -38,7 +38,7 @@ For a manifest-based client, add these entries to its existing manifest:
 dependencies: [
     .package(
         url: "https://github.com/Trickfest/ArasanEmbedded.git",
-        from: "1.8.0"
+        from: "1.8.1"
     ),
 ],
 targets: [
@@ -51,7 +51,7 @@ targets: [
 ]
 ```
 
-This example sets 1.8.0 as the minimum version. Use the setup instructions
+This example sets 1.8.1 as the minimum version. Use the setup instructions
 for the version SwiftPM resolves.
 
 ## Quick start with Swift Package Manager
@@ -115,7 +115,7 @@ the network is a regular file with the required byte count and format header.
 A custom network must match the vendored format and remain stable through startup.
 When upgrading from 1.7.0, replace any caller-supplied copy of
 `arasanv11-20261117.nnue` (35,728,640 bytes). Both networks use the version-11
-header. Version 1.8.0 requires 35,217,152 bytes, and default clients receive
+header. Versions 1.8.0 and 1.8.1 require 35,217,152 bytes, and default clients receive
 the new resource automatically. If native loading fails after preflight,
 the wrapper reports an engine error and ends that session.
 
@@ -127,8 +127,12 @@ Configure optional resources before creating/starting the engine:
   of endgame tables.
 - [Examples](Docs/Examples.md): configuration snippets, including custom NNUE.
 
-Paths must be representable as a single safe UCI line. The wrapper checks
-required paths but does not checksum caller-provided books or tablebases.
+Version 1.8.1 preserves spaces in app folders, resource directories, and
+filenames. Pass ordinary file URLs, including paths such as
+`Application Support/Chess Models/network.nnue`. No quoting, escaping, or
+temporary link is needed. Paths must fit a single UCI line and must not end
+in whitespace. The wrapper checks required paths but does not checksum
+caller-provided books or tablebases.
 Bundled network identity is recorded in [Provenance](Docs/Provenance.md).
 
 ## Lifecycle and threading
@@ -185,13 +189,13 @@ is optional, manually dispatched, and nonblocking.
 - [Updating Arasan](Docs/UpdatingArasan.md): maintainer update procedure.
 - [Changelog](CHANGELOG.md): package change history.
 
-The vendored revision is [`0b3ed483`][arasan-revision], 11 upstream commits
-after the 1.7.0 snapshot. The package release contains source and the bundled NNUE
+The vendored revision is [`fd331c42`][arasan-revision], four upstream commits
+after the 1.8.0 snapshot. The package release contains source and the bundled NNUE
 data resource. Build the engine from that source for your target. The DocC
 catalog in `Sources/ArasanEmbedded/ArasanEmbedded.docc` documents the public
 Swift API.
 
-[arasan-revision]: https://github.com/jdart1/arasan-chess/commit/0b3ed483ce5ec56bb2690837a802089f99cf92af
+[arasan-revision]: https://github.com/jdart1/arasan-chess/commit/fd331c42be02a5b62d6c75c40a85a89abbe4e00d
 
 ## Licensing
 

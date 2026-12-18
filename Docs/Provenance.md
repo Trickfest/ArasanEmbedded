@@ -9,20 +9,21 @@ https://github.com/jdart1/arasan-chess
 Current vendored upstream commit:
 
 ```text
-0b3ed483ce5ec56bb2690837a802089f99cf92af
+fd331c42be02a5b62d6c75c40a85a89abbe4e00d
 ```
 
-The 11 commits after 1.7.0 include a version-11 network retrained with more
-Leela Chess Zero and Arasan self-play data, UCI hash-option validation, buffered
-input fixes, and initialization that tracks each asset separately.
-See the [upstream snapshot comparison][arasan-compare] and
+The four upstream commits since 1.8.0 include a search change that disables
+pre-search pruning when the search excludes a move. The vendored update also
+refreshes upstream move-generation tests and build notes. The training utility
+change falls outside the packaged files. The version-11 network is unchanged.
+See the [upstream snapshot comparison][arasan-compare] and the original
 [network training commit][arasan-training].
 
-[arasan-compare]: https://github.com/jdart1/arasan-chess/compare/f9b4f5e5b17b7cb060387918a0946265072310fb...0b3ed483ce5ec56bb2690837a802089f99cf92af
+[arasan-compare]: https://github.com/jdart1/arasan-chess/compare/0b3ed483ce5ec56bb2690837a802089f99cf92af...fd331c42be02a5b62d6c75c40a85a89abbe4e00d
 [arasan-training]: https://github.com/jdart1/arasan-chess/commit/7ed4359e1ea4ffdbb7b6cb12ca6f66233520ff7f
 
 The package keeps its 4 MiB engine-thread stack, its in-process stream
-adapter, and the same Fathom revision. The native bridge now uses upstream's
+adapter, and the same Fathom revision. The native bridge uses upstream's
 per-resource readiness query when it releases tablebases.
 
 ## Included Upstream Material
@@ -69,6 +70,10 @@ c9c6fef0dddc05d2e242c183acf5833149ab676d
   defined, command polling reads from redirected C++ streams instead of polling
   platform stdin file descriptors. This lets the in-process wrapper feed UCI
   commands without running Arasan as a separate process.
+- `ThirdParty/Arasan/src/protocol.cpp` preserves the full value of the
+  `NNUE file`, `BookPath`, and `Learning file` UCI options in embedded builds.
+  The upstream string extractor stops at the first whitespace character.
+  `SyzygyPath` already takes the complete value. Standalone parsing is unchanged.
 
 The arm64 NEON `dpbusd_epi32` sparse NNUE accumulation fix is now included
 upstream in Arasan commit `58c58cf9`, so this package no longer carries that
@@ -104,8 +109,7 @@ The embedded build also adjusts `ThirdParty/Arasan/src/globals.cpp`. Cleanup
 clears the engine's per-resource initialization flags so a new session loads
 its own configured network. A fatal network load throws to the existing
 native bridge error handler, which reports the error and ends the session.
-The new weights use the compressed version-11 format and both preflights
-require the new byte count.
+Both preflights check the compressed version-11 header and byte count above.
 
 Package-owned bridge code converts Fathom's otherwise fatal allocation/mapping
 paths into C++ exceptions at the include boundary and catches them on the

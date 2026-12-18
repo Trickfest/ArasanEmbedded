@@ -19,10 +19,11 @@ It validates the manifest, builds Debug and Release, checks the Release binary
 for assertion imports, and runs the Debug, Release, and Thread Sanitizer tests.
 It also exercises both CLIs, constrained-stack startup, and invalid inputs,
 builds for an iOS simulator and a generic iOS device, and compares the public
-API with `v1.6.0`. Override the baseline with `ARASAN_API_BASELINE_TAG` when needed.
+API with `v1.8.0`. Override the baseline with `ARASAN_API_BASELINE_TAG` when needed.
 
 The script checks all three worktree license files. On a clean checkout it also
-checks them in the committed SwiftPM source archive. `swift package archive-source`
+checks them in the committed SwiftPM source archive and compares the archived
+network byte for byte with the verified original. `swift package archive-source`
 archives Git HEAD, so verify the committed archive after a pre-commit validation
 run. The default simulator is `iPhone 17 Pro`. If that model is unavailable in
 the latest installed iOS runtime, set `ARASAN_IOS_SIMULATOR_NAME` to one shown by
@@ -95,6 +96,13 @@ ordinary moves, evaluations, timings, or strength to be identical.
 The integration suite also checks that readiness reports a native engine error
 if a session's configured network disappears after startup preflight. A prior
 session's loaded network must be discarded before readiness in the new session.
+
+The gate relocates `arasan-smoke` and its SwiftPM bundle into a folder with
+consecutive spaces. It verifies the native loader opened that bundle’s file,
+reached readiness, and found mate in one. A separate integration test supplies
+a file URL with spaces and places another valid network at the shortened path.
+It checks the native load diagnostic, since either file could yield a legal
+move. The suite also checks the learning file option with learning disabled.
 
 `LichessCorpusTests.swift` covers the curated Lichess corpus:
 
@@ -196,7 +204,8 @@ The fixture lives in `Resources/OpeningBooks`:
 - `fixture.pgn`: a tiny repo-owned PGN whose first move is `1. a3`
 - `book.bin`: the generated Arasan opening book committed for offline tests
 
-The test configures Arasan with `OwnBook` and the fixture book, searches the
+The test runs with both a plain filename and one with repeated spaces. It
+checks the full path in the engine’s book-load diagnostic, searches the
 starting position, and expects `bestmove a2a3`. The move is intentionally odd,
 which makes it clear that the result came from the book rather than normal
 search.
@@ -274,7 +283,9 @@ The current download is tiny:
 - `KQvK.rtbw`: 272 bytes
 - `KQvK.rtbz`: 5,392 bytes
 
-Subsequent runs reuse the cached files. To force a fresh download, remove:
+The external test script probes both the verified fixture directory and a
+temporary copy with consecutive spaces in its path. Both searches must report
+tablebase hits. Subsequent runs reuse the cached files. To force a fresh download, remove:
 
 ```sh
 rm -rf .build/test-assets/syzygy

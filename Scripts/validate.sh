@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SIMULATOR_NAME="${ARASAN_IOS_SIMULATOR_NAME:-iPhone 17 Pro}"
-API_BASELINE="${ARASAN_API_BASELINE_TAG:-v1.7.0}"
+API_BASELINE="${ARASAN_API_BASELINE_TAG:-v1.8.0}"
 NNUE_PATH="ThirdParty/Arasan/network/arasanv11-20261205.nnue"
 NNUE_BYTES=35217152
 NNUE_SHA256="8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635"
@@ -39,6 +39,28 @@ debug_smoke_bin="$(swift build --show-bin-path)/arasan-smoke"
   ulimit -S -s 2048
   ulimit -H -s 2048
   "$debug_smoke_bin" --depth 1
+)
+(
+  # Exercise Bundle.module in a relocated consumer. Check file identity so
+  # SwiftPM's build-directory fallback cannot make this test pass by accident.
+  scratch="$(mktemp -d "${TMPDIR:-/tmp}/arasan-asset.XXXXXXXX")"
+  trap 'rm -rf "$scratch"' EXIT
+  app="$scratch/My  Chess App"
+  bundle="ArasanEmbedded_ArasanEmbedded.bundle"
+  mkdir "$app"
+  cp "$debug_smoke_bin" "$app/"
+  cp -R "$(dirname "$debug_smoke_bin")/$bundle" "$app/"
+  network="$(find "$app/$bundle" -name "${NNUE_PATH##*/}" -type f)"
+  "$app/arasan-smoke" --fen '7k/8/5KQ1/8/8/8/8/8 w - - 0 1' --depth 6 > "$scratch/engine.log" ||
+    { cat "$scratch/engine.log" >&2; exit 1; }
+  loaded="$(sed -n 's/^loaded network from file //p' "$scratch/engine.log")"
+  if [[ ! "$loaded" -ef "$network" ]] || ! grep -Fxq 'readyok' "$scratch/engine.log" ||
+    ! grep -Eq '^bestmove g6g7( |$)' "$scratch/engine.log"; then
+    cat "$scratch/engine.log" >&2
+    printf 'Expected a search with the relocated network: %s\n' "$network" >&2
+    exit 1
+  fi
+  printf 'Verified bundled network in a path containing spaces.\n'
 )
 swift run arasan-soak --iterations 5 --movetime 500
 
@@ -86,6 +108,10 @@ if [[ -z "$(git status --porcelain)" ]]; then
   rm -f "$source_archive"
   swift package archive-source --output "$source_archive"
   archive_root="$(basename "$source_archive" .zip)"
+  if ! unzip -p "$source_archive" "$archive_root/$NNUE_PATH" | cmp -s - "$NNUE_PATH"; then
+    printf 'Source archive is missing the verified network: %s\n' "$NNUE_PATH" >&2
+    exit 1
+  fi
   for license in LICENSE ThirdParty/Arasan/LICENSE ThirdParty/Arasan/src/syzygy/LICENSE; do
     if ! unzip -Z1 "$source_archive" | grep -Fx "$archive_root/$license" >/dev/null; then
       printf 'Source archive is missing required license: %s\n' "$license" >&2
